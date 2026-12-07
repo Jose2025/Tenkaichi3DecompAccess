@@ -30,7 +30,8 @@
  *                     a11y_alerts       whose health is said at 50, 25 and 10 percent: 1 player 1, 2 player 2, 3 both
  *                                       (default 3), 0 none
  *                     a11y_lang="pt"    the language to speak, a code of two or three letters (default: the
- *                                       system's preferred language)
+ *                                       game's, menu_lang, as its language select or F1 > UI chose it; without
+ *                                       one, the system's preferred language)
  *                     a11y_missing=1    out of English, adds each line said without a translation, once, to
  *                                       a11y_untranslated.txt in the program's folder (for whoever translates)
  *   $BT3_A11Y_LOG=<file>                writes what is said, one line each with the blank (tests without a screen
@@ -218,6 +219,7 @@ static int sRepeatKey, sGaugeKey[2], sCueVolume;
 static int sFoeKey[2], sRadarKey, sRadarVolume;
 static int sTranslate;         /* the language is not English */
 static char sLang[4] = "en";   /* its code: two or three small letters */
+static int sLangPinned;        /* the language comes from a11y_lang or $BT3_A11Y_LANG, not from the game's */
 static int sFrame; /* blanks since the start (only for the log) */
 static SDL_AtomicInt sFoeAsk;  /* the rival's place asked for and not said yet: 1 + the player's side, 0 none */
 static SDL_AtomicInt sRadarPress; /* the radar's key pressed and not taken yet */
@@ -710,6 +712,14 @@ static void start(void) {
     if (lang == NULL && code[0] != '\0') {
         lang = code;
     }
+    sLangPinned = lang != NULL;
+    if (lang == NULL && (lang = getenv("BT3_MENU_LANG")) != NULL && lang[0] == '\0') {
+        lang = NULL;
+    }
+    if (lang == NULL) { /* the game's language (gs/menu_translation.c), the one its text is in */
+        Port_SettingText("menu_lang", "", code, sizeof(code));
+        lang = code[0] != '\0' ? code : NULL;
+    }
     if (lang != NULL) {
         set_lang(lang);
     } else if ((loc = SDL_GetPreferredLocales(&n)) != NULL) {
@@ -744,6 +754,33 @@ static void start(void) {
         return;
     }
     sOn = 1;
+}
+
+/* The game's language select (src/menu/port_language.c) chose `locale`: the reader speaks it from now on, unless
+   a11y_lang or $BT3_A11Y_LANG says which. The lines of the language before stay in memory (a label the render
+   thread is drawing may still point into them); while the new ones are read, labels are said in English. */
+void PortA11y_LanguageChosen(const char *locale) {
+    char before[sizeof(sLang)];
+
+    if (!sOn || sLangPinned || locale == NULL || locale[0] == '\0') {
+        return;
+    }
+    memcpy(before, sLang, sizeof(before));
+    set_lang(locale);
+    if (strcmp(before, sLang) == 0) {
+        return;
+    }
+    SDL_LockMutex(sLock);
+    __atomic_store_n(&sTranslate, 0, __ATOMIC_SEQ_CST);
+    sLines = NULL; /* (not freed: see above) */
+    sLineCount = 0;
+    sWords = NULL;
+    sWordCount = 0;
+    if (strcmp(sLang, "en") != 0) {
+        load_lines();
+        __atomic_store_n(&sTranslate, 1, __ATOMIC_SEQ_CST);
+    }
+    SDL_UnlockMutex(sLock);
 }
 
 /* Once per blank, before anything is said in it: 1 while the accessibility is on. The first call starts it. */
