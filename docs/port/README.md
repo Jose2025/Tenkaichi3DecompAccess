@@ -3463,6 +3463,14 @@ the game uses.
   script runs; the buttons' and trainings' lines are said with the cursor, the question with its yes / no.
 - **The round's picture** (states 10 and 11) is said ("Round 2. X starts the fight"), and the board says on opening
   that F3 repeats its state.
+## Sound: stereo music in stereo
+
+- **The game starts its music centred on both channels** (`Bgm_Play` / `MapBgm_Play` give pan 0, and `Adx_SetPan`
+  sets each channel's pan to it). `snd_adx.c` took a channel's pan as its place, so a stereo file's left and right
+  were both put in the middle: every stereo song (and the movies' sound) played in mono, louder by their sum. Now a
+  stereo file's channel keeps its side (left, right) and the game's pan moves it from there, as CRI's library does;
+  a mono file's pan is still its place, and the options' Mono still puts everything in the middle. Players noticed it
+  against the Wii version, whose music is heard in stereo.
 
 ## Menu fonts: two settings that draw text from a TrueType font (pull request #64, 2026-10-13)
 
