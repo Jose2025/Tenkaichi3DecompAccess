@@ -2,7 +2,7 @@
   "schema_version": 1,
   "labels_version": 1,
   "translation_version": 1,
-  "labels_count": 524,
+  "labels_count": 543,
   "locale": "es",
   "name": "Español",
   "order": 2,
@@ -1720,6 +1720,101 @@
     "tbo/fe0b1da7": {
       "original": "Too many wrong codes from this address; try again in an hour.",
       "text": "Demasiados códigos incorrectos desde esta dirección; vuelve a intentarlo en una hora.",
+      "note": "a table of the online menu"
+    },
+    "tbo/37ad5eb1": {
+      "original": "This computer's clock is wrong: set its date and time, then try again.",
+      "text": "El reloj de este PC está mal: ajusta la fecha y la hora y vuelve a intentarlo.",
+      "note": "a table of the online menu"
+    },
+    "tbo/e783e5ae": {
+      "original": "This computer's address could not be found (no network?).",
+      "text": "No se encontró la dirección de este PC (¿no hay red?).",
+      "note": "a table of the online menu"
+    },
+    "tbo/f311a329": {
+      "original": "Quick match needs an official release of the game.",
+      "text": "La partida rápida necesita una versión oficial del juego.",
+      "note": "a table of the online menu"
+    },
+    "tbo/8fa65fb7": {
+      "original": "Too many searches from this address; try again in a few minutes.",
+      "text": "Demasiadas búsquedas desde esta dirección; vuelve a intentarlo en unos minutos.",
+      "note": "a table of the online menu"
+    },
+    "tbo/82f7e1de": {
+      "original": "The matchmaking service does not know quick match yet.",
+      "text": "El servicio de emparejamiento todavía no admite la partida rápida.",
+      "note": "a table of the online menu"
+    },
+    "tbo/4ffefd3b": {
+      "original": "The matchmaking service gave no answer.",
+      "text": "El servicio de emparejamiento no respondió.",
+      "note": "a table of the online menu"
+    },
+    "tbo/e58639bd": {
+      "original": "The matchmaking service does not take lobbies yet. A lobby by address (a port) still works.",
+      "text": "El servicio de emparejamiento todavía no admite salas. Una sala por dirección (un puerto) sigue funcionando.",
+      "note": "a table of the online menu"
+    },
+    "tbo/acf4de82": {
+      "original": "Room codes need an official release of the game. Playing by address still works.",
+      "text": "Los códigos de sala necesitan una versión oficial del juego. Jugar por dirección sigue funcionando.",
+      "note": "a table of the online menu"
+    },
+    "tbo/b462464f": {
+      "original": "Too many rooms from this address; try again in a few minutes.",
+      "text": "Demasiadas salas desde esta dirección; vuelve a intentarlo en unos minutos.",
+      "note": "a table of the online menu"
+    },
+    "tbo/bf935694": {
+      "original": "The matchmaking service gave no room.",
+      "text": "El servicio de emparejamiento no dio ninguna sala.",
+      "note": "a table of the online menu"
+    },
+    "tbo/2660bebb": {
+      "original": "Nobody joined: the room code has run out. Host again for a new one.",
+      "text": "No se unió nadie: el código de sala venció. Vuelve a crear una sala para tener uno nuevo.",
+      "note": "a table of the online menu"
+    },
+    "tbo/cb75211f": {
+      "original": "Room codes need an official release of the game. Watching by address still works.",
+      "text": "Los códigos de sala necesitan una versión oficial del juego. Mirar por dirección sigue funcionando.",
+      "note": "a table of the online menu"
+    },
+    "tbo/11a7a222": {
+      "original": "The matchmaking service does not take spectators yet. Watching by address still works.",
+      "text": "El servicio de emparejamiento todavía no admite espectadores. Mirar por dirección sigue funcionando.",
+      "note": "a table of the online menu"
+    },
+    "tbo/48cd0059": {
+      "original": "The host's game is a different version: both players need the same release.",
+      "text": "El juego del anfitrión es de otra versión: los dos jugadores necesitan la misma.",
+      "note": "a table of the online menu"
+    },
+    "tbo/468a1af6": {
+      "original": "Someone has already joined that room.",
+      "text": "Alguien ya se unió a esa sala.",
+      "note": "a table of the online menu"
+    },
+    "tbo/8d8f19ea": {
+      "original": "No room with that code (codes last ten minutes).",
+      "text": "No hay ninguna sala con ese código (los códigos duran diez minutos).",
+      "note": "a table of the online menu"
+    },
+    "tbo/96dd4ea1": {
+      "original": "Too many wrong codes from this address, or too many joining that lobby at once; try again soon.",
+      "text": "Demasiados códigos incorrectos desde esta dirección, o demasiados uniéndose a esa sala a la vez; vuelve a intentarlo pronto.",
+      "note": "a table of the online menu"
+    },
+    "tbo/e908d9e5": {
+      "original": "The lobby's room code has run out (the matchmaking service no longer knows it). Members by address can still come.",
+      "text": "El código de la sala venció (el servicio de emparejamiento ya no lo conoce). Los miembros por dirección todavía pueden entrar.",
+      "note": "a table of the online menu"
+    },
+    "tbo/a921e102": {
+      "original": "The matchmaking could not be started.",
+      "text": "No se pudo iniciar el emparejamiento.",
       "note": "a table of the online menu"
     },
     "tbo/8f37733d": {
