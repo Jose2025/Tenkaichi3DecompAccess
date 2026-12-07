@@ -1607,3 +1607,20 @@ d8417b41ca27bc8f	Nouveau décor
 4979c76d360f06b1	Zénis
 # small %c
 2e59adacc8eece10	minuscule %c
+# The game's own words for menus it shows (v34: Spanish disc), the World Tour's second tournament, training's levels, Sim Dragon's plates and window
+# World Martial Arts Big Tournament
+3bade9d232151a32	Grand Tournoi mondial
+# Basic
+ed2d45e3f811c81d	Débutant
+# Intermediate
+b39c29728a3aab64	Intermédiaire
+# Battle record
+1ffc86e38fd85b5c	Historique des combats
+# Explanation
+1b23c41934894f30	Explications
+# Choose
+bf4808a055e7aa00	Choisir
+# Confirm Z Items
+f164f05afe8a9df1	Voir les objets Z
+# End Sim Dragon
+9f0ba9ef6d625528	Quitter Sim Dragon

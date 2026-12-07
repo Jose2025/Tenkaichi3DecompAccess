@@ -1607,3 +1607,20 @@ d8417b41ca27bc8f	Nuovo scenario
 4979c76d360f06b1	Zeni
 # small %c
 2e59adacc8eece10	minuscola %c
+# The game's own words for menus it shows (v34: Spanish disc), the World Tour's second tournament, training's levels, Sim Dragon's plates and window
+# World Martial Arts Big Tournament
+3bade9d232151a32	Grande Torneo Mondiale
+# Basic
+ed2d45e3f811c81d	Base
+# Intermediate
+b39c29728a3aab64	Intermedio
+# Battle record
+1ffc86e38fd85b5c	Registro battaglie
+# Explanation
+1b23c41934894f30	Spiegazione
+# Choose
+bf4808a055e7aa00	Scegli
+# Confirm Z Items
+f164f05afe8a9df1	Controlla oggetti Z
+# End Sim Dragon
+9f0ba9ef6d625528	Termina Sim Dragon

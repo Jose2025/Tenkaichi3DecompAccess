@@ -8,7 +8,7 @@
 # Ultimate Battle
 104b7f197f7d2e58	Batalla definitiva
 # Dragon World Tour
-ddd6ac9e66399ecc	Torneo mundial Dragón
+ddd6ac9e66399ecc	Gira Mundo Dragón
 # Duel
 47728b72f6c25e3b	Duelo
 # Dragon Net Battle
@@ -24,7 +24,7 @@ cb34bf43f5544c2d	Referencia de personajes
 # Options
 463b8c4e92751ba5	Opciones
 # Shenron
-a465bd8f68fb8e88	Shenlon
+a465bd8f68fb8e88	Shenron
 # New Game
 b7a371822ed26471	Partida nueva
 # Continue
@@ -118,13 +118,13 @@ e800f9a8e83b401f	Jugador 1 contra jugador 2
 # CPU vs CPU
 32ba9300249201de	CPU contra CPU
 # Battle Settings
-542e98f2af1009b8	Ajustes de batalla
+542e98f2af1009b8	Ajustes batalla
 # Single Battle
-e58ca663436dee69	Combate individual
+e58ca663436dee69	Solo
 # Team Battle
-b7eadeb50195b08e	Combate por equipos
+b7eadeb50195b08e	Batalla PD
 # DP Battle
-699524d22a7f6659	Combate PD
+699524d22a7f6659	PD
 # 10 DP
 f808b0760b0ea2d8	10 PD
 # 15 DP
@@ -132,9 +132,9 @@ f808b0760b0ea2d8	10 PD
 # 20 DP
 471ebc0c4a6b0de1	20 PD
 # Duel Time
-bbf2fb90fadb7438	Tiempo de duelo
+bbf2fb90fadb7438	Tiempo duelo
 # CPU Level
-4686f6ac617db5eb	Dificultad de la CPU
+4686f6ac617db5eb	Dificultad COM
 # Referee
 f9cde6d9d432680f	Árbitro
 # Transformation
@@ -184,15 +184,15 @@ a133b0539876f28f	Supervivencia
 # Disc Fusion
 58ea7b855b647290	Fusión de disco
 # Open tournament
-0725c5d92a4f4358	Torneo abierto
+0725c5d92a4f4358	Gira Mundial
 # Free play
-b0f5bfd680d6caf7	Juego libre
+b0f5bfd680d6caf7	Libre
 # World Tournament
-6335b87158fb1fc6	Torneo de las Artes Marciales
+6335b87158fb1fc6	Torneo Mundial
 # Cell Games
-aeb94d5a65ca72c2	Juegos de Cell
+aeb94d5a65ca72c2	Juegos Célula
 # Other World Tournament
-73af4ed16d15d3c4	Torneo del Otro Mundo
+73af4ed16d15d3c4	Torneo del más allá
 # Yamcha Game
 b9169a45384ac19e	Juego de Yamcha
 # Tenkaichi Budokai
@@ -204,17 +204,17 @@ b073bb3ffd367afb	Principiante
 # Expert
 5f45b0a663a21651	Experto
 # Choose a saga
-c4fef8f5b844b15d	Elegir saga
+c4fef8f5b844b15d	Seleccionar escenario
 # Level
-aa8aa81ad6f055fd	Dificultad
+aa8aa81ad6f055fd	Seleccionar dificultad
 # Easy
 483d9e6c1ccd1f9b	Fácil
 # Hard
 58c7b5d87587287c	Difícil
 # Free practice, choose a character
-fb20bd980f0fdfcd	Práctica libre, elegir personaje
+fb20bd980f0fdfcd	Entrenamiento
 # Lessons
-c167a2d4a83b8c36	Lecciones
+c167a2d4a83b8c36	Entrenamiento de batalla
 # Start
 ae1c7f13b7c0c47f	Empezar
 # Ranking
@@ -244,27 +244,27 @@ f28ef543998bda07	Guardar y cargar
 # Sound
 2593d0c70a1c5074	Sonido
 # Controller
-96785479b0f40a01	Control
+96785479b0f40a01	Mando
 # Exit
 122c4e6c8ff0ed45	Salir
 # Screen type
-2171a5d8b38ad9bb	Tipo de pantalla
+2171a5d8b38ad9bb	Tipo cámara
 # Screen setting 2
-b464d4097d615c7b	Ajuste de pantalla 2
+b464d4097d615c7b	Vibración de la pantalla
 # Screen position
-6a0c1e8acca9e2b0	Posición de la pantalla
+6a0c1e8acca9e2b0	Ajuste pantalla
 # Default
-11326fd2590f4e5e	Restablecer
+11326fd2590f4e5e	Predeterminado
 # Stereo / Mono
-aa00ea63af24957f	Estéreo o mono
+aa00ea63af24957f	Altavoz
 # Volume
 5b528a7f6c0c40af	Volumen
 # Sound test
 3d68d449f6b0d5d8	Prueba de sonido
 # Voices
-e3767266a468255e	Voces
+e3767266a468255e	Cambiar voces
 # Button setup
-e7f7c870197dbc84	Asignación de botones
+e7f7c870197dbc84	Tipo de control
 # Vibration
 598c7839e7feb2c9	Vibración
 # Save
@@ -272,15 +272,15 @@ e7f7c870197dbc84	Asignación de botones
 # Load
 4f20edb48a6287c9	Cargar
 # Type 1
-50b82a5325d72af2	Tipo 1
+50b82a5325d72af2	Cámara tipo A
 # Type 2
-50b8295325d7293f	Tipo 2
+50b8295325d7293f	Cámara tipo B
 # Type 3
-50b8285325d7278c	Tipo 3
+50b8285325d7278c	Cámara tipo C
 # Choice 1
-96b9fafbae67b6a9	Opción 1
+96b9fafbae67b6a9	Sí
 # Choice 2
-96b9f7fbae67b190	Opción 2
+96b9f7fbae67b190	No
 # Stereo
 5c73b6a46de9972d	Estéreo
 # Mono
@@ -294,9 +294,9 @@ dd35b688281b6dea	Japonés
 # On
 091d5807b5b33550	Sí
 # default buttons
-68cabaf5f8f1c7c3	botones predeterminados
+68cabaf5f8f1c7c3	Normal
 # own buttons, X edits them
-e39148f495996d7b	botones propios, X para editarlos
+e39148f495996d7b	Personalizado, X para editarlo
 # choose a saga
 0828dbca8c95857d	elige una saga
 # Episode list
@@ -338,7 +338,7 @@ e38e35017a55308e	Inscripción al torneo
 # , %d of %d
 ec7b3f05f50df16a	, %d de %d
 # Press START button
-029b8581e5cff644	Presiona START
+029b8581e5cff644	Pulsa el botón START
 # Main Menu
 76813002d9c586bf	Menú principal
 # Page %d of %d: 
@@ -350,15 +350,15 @@ e8d4b9b9b642cd27	, superada
 # , closed
 a769fcab8a811081	, cerrado
 # , prizes %d and %d
-5d97253c7e4cb205	, premios %d y %d
+5d97253c7e4cb205	, victoria %d, subcampeón %d
 # Level: %s
 b68d1cd63be685c7	Dificultad: %s
 # Entrants: %d
-43266d9bc674949d	Participantes: %d
+43266d9bc674949d	Personajes: %d
 # Completed: %d percent
-35613091158e76d8	Completado: %d por ciento
+35613091158e76d8	Índice de éxito: %d por ciento
 # Watch the ending
-3b07e2f05385d962	Ver el final
+3b07e2f05385d962	Créditos del equipo
 # , new
 e63bab3ddfead73d	, nueva
 # , %d of %d episodes cleared
@@ -406,11 +406,11 @@ c8a4d9ecdb00d276	, fila %d de %d
 # No items
 a70d23a470af74da	Sin objetos
 # Item set %d
-136b9006844280c7	Juego de objetos %d
+136b9006844280c7	Personalizada %d
 # Item panel
 c0593df42382b810	Panel de objetos
 # Costume %d
-a7028809b2e475a2	Traje %d
+a7028809b2e475a2	Color %d
 # Ready
 9c13a2548d254014	Listo
 # Player %d: %s
@@ -448,9 +448,9 @@ ae9388c15429fb55	Guardar datos de repetición
 # View replay data
 dfb4752b6325b8c5	Ver datos de repetición
 # Replay %d of %d: 
-2ec14ac94d52e1cb	Repetición %d de %d: 
+2ec14ac94d52e1cb	Número %d de %d: 
 # empty
-904fefb3d01cb2ae	vacía
+904fefb3d01cb2ae	sin datos
 #  versus 
 e2a557ed91ba66a7	 contra 
 # Character reference
@@ -458,11 +458,11 @@ e2a557ed91ba66a7	 contra
 # %sX plays a line, triangle goes back
 efc01e70f86cac66	%sX reproduce una frase, triángulo vuelve
 # Costume %d. X shows the model
-8fde59311a756e8c	Traje %d. X muestra el modelo
+8fde59311a756e8c	Color %d. X muestra el modelo
 # Model shown. Triangle goes back
 80d94efed1c0d360	Modelo en pantalla. Triángulo vuelve
 # Item shop
-b3712dcd4b15c8ee	Tienda de objetos
+b3712dcd4b15c8ee	Tienda
 # . Money: %d zeni. Collection: %d of %d, %d percent
 c6a2e70147f00399	. Dinero: %d zeni. Colección: %d de %d, %d por ciento
 # Tab %d of %d%s. 
@@ -520,7 +520,7 @@ dfd76cb726caaa09	, %d luchadores en pie
 # Left and right choose, Enter confirms, Escape goes back to the game
 22301f9513285cb5	Izquierda y derecha eligen, Intro confirma, Escape vuelve al juego
 # Back to the game
-6376cd42a8789562	De vuelta al juego
+6376cd42a8789562	Volver al juego
 # Team select of the Ultimate Battle, health alerts, the rival's place and the radar (added with them)
 # Choose your team
 b28b82bbb7a502a0	Elige tu equipo
@@ -575,11 +575,11 @@ c61c8e5199405ede	Lista de habilidades
 # Character Customize
 62bc613e1cf4f763	Personalizar personaje
 # Item Shop
-88e32cc149a5550e	Tienda de objetos
+88e32cc149a5550e	Tienda
 # Evolution Z Explanation
-76ff4ae1261ecfc3	Explicación de Evolución Z
+76ff4ae1261ecfc3	Explicación Evolución Z
 # Password Input Screen
-9d2fe75b4995ea80	Pantalla de contraseña
+9d2fe75b4995ea80	Pantalla de introducción de contraseña
 # Fighter Catalog
 5a4587049e8c760d	Catálogo de luchadores
 # Replay
@@ -1522,7 +1522,7 @@ a92b3c36ee753c20	Lo que vale una pulsación de Cuadrado. La cruceta tiene cuatro
 # Wish %d
 534fcb585b0b6cd3	Deseo %d
 # %s. Is this your wish? 
-432a8b9d124dcec4	%s. ¿Es este tu deseo? 
+432a8b9d124dcec4	%s. 
 # You already have this
 ddd3d33a62c45a32	Ya lo tienes
 # You already have this, you cannot wish for it
@@ -1661,7 +1661,7 @@ d052d16ce4204a62	Perdiste
 d95351786a555105	Tu puesto: %d de %d. Arriba: el puesto de encima, para vencerlo. Abajo: los puestos de debajo
 # The item panel of the selects, rewards, the story's result, passwords, the World Tour's clock, training pages and options (added with them) (added with them)
 # : %d zeni
-cd4bdb95faefc8f6	: %d zeni
+cd4bdb95faefc8f6	: %d
 # : horizontal %d, vertical %d
 be78029b48c9268f	: horizontal %d, vertical %d
 # : music %d, effects %d, of 9
@@ -1697,7 +1697,7 @@ d8417b41ca27bc8f	Escenario nuevo
 # Unlocked
 855bf63d9883ae5c	Desbloqueado
 # Zeni
-4979c76d360f06b1	Zeni
+4979c76d360f06b1	¡Puntos Z conseguidos!
 # small %c
 2e59adacc8eece10	minúscula %c
 # Abbreviations of the game's own text, said whole ("~word.<tab>words": the word, its full stop taken with it, and
@@ -1738,3 +1738,32 @@ d8417b41ca27bc8f	Escenario nuevo
 ~resist.	resistencia
 ~punt.	puntuación
 ~recup.	recuperación
+# The game's own words for menus it shows (v34: Spanish disc), the World Tour's second tournament, training's levels, Sim Dragon's plates and window
+# World Martial Arts Big Tournament
+3bade9d232151a32	Gran Torneo Mundial
+# Basic
+ed2d45e3f811c81d	Básico
+# Intermediate
+b39c29728a3aab64	Intermedio
+# Battle record
+1ffc86e38fd85b5c	Registro de batalla
+# Explanation
+1b23c41934894f30	Explicación
+# Choose
+bf4808a055e7aa00	Elegir
+# Confirm Z Items
+f164f05afe8a9df1	Confirmar objetos Z
+# End Sim Dragon
+9f0ba9ef6d625528	Terminar Sim Dragón
+# Ultimate Training|main menu
+842d34f7c92efe7c	Entrenamiento
+# Character Reference|main menu
+a97f9ab823345d09	Referencia de personaje
+# Start|sim
+c2bae9f7c9290288	Inicio
+# Back to the game|sim
+2e52ae76c2268511	Volver al juego
+# Details|shenron
+0a1eb00f85f4c3ce	Explicación
+# No items|item set
+d032429f174c9df9	Normal
