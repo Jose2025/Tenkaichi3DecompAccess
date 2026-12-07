@@ -686,6 +686,7 @@ LAYOUT_ASSERT(offsetof(A11yDiscFusion, msgText) == 0x8 && offsetof(A11yDiscFusio
 static int sSubtitles; /* (below: a11y_subtitles) */
 static int sDiscMsg; /* the guide's line was said by disc_fusion (msg_window leaves it then) */
 static int sSimMsg; /* the message window's line is the Sim Dragon board's own (said by sim_day: msg_window leaves it) */
+static int dc_pass_window_shut(void); /* the password screen's message window is closed (dc_pass) */
 extern A11yDiscFusion GAME_PTR gDiscFusion;
 #define DISCFUSION_DONE 1    /* UBRES_DONE */
 #define DISCFUSION_LEAVING 2 /* UBRES_LEAVING */
@@ -2579,10 +2580,32 @@ extern A11yCharRef GAME_PTR gCharRef; /* NULL outside the screen */
 #define CHARREF_ST_VIEW 7
 #define CHARREF_ST_VIEW_WAIT 8
 
-/* The items of a character's page: pictures, named here (menu_h_b.c, CharRef_StateDetails). */
+/* The items of a character's page: pictures (menu_h_b.c, CharRef_StateDetails). Their words are the game's, as the
+   port's label catalog has them (port/translations/labels/en.json, "character-reference-normal/0/n"), through the
+   reader's lines (which spell out what the pictures shorten: "Introduc. personajes", "Ver mod."); in a language the
+   reader has no line for, the menu translation's text, when one in another language than English is on. */
 static const char *const kCharRefItems[CHARREF_ITEMS] = {
-    "Profile", "Voice", "Chi-Chi's comment", "Model",
+    "Character Introduction", "Voice Playback", "Chi-Chi's Commentary", "View Model",
 };
+extern const char *MenuTranslation_Locale(void);      /* gs/menu_translation.c: NULL without a menu translation */
+extern const char *MenuTranslation_Text(const char *id);
+
+/* What a character page's item says on screen. */
+static const char *char_ref_item(int item) {
+    char id[64];
+    const char *loc = MenuTranslation_Locale(), *t = tr(kCharRefItems[item]);
+
+    if (t != kCharRefItems[item]) {
+        return t; /* (the reader's line, in its language) */
+    }
+    if (loc != NULL && strcmp(loc, "en") != 0) {
+        snprintf(id, sizeof(id), "character-reference-normal/0/%d", item);
+        if ((t = MenuTranslation_Text(id)) != NULL && t[0] != '\0') {
+            return t;
+        }
+    }
+    return t;
+}
 
 /* Says a long text in two pieces if it does not fit one message, cut at a sentence or a word. */
 static void say_long(const char *text, int flags) {
@@ -2653,7 +2676,7 @@ static void char_ref(void) {
             snprintf(text, sizeof(text), "%s. ", name);
         }
         len = (int)strlen(text);
-        snprintf(text + len, sizeof(text) - len, "%s", tr(kCharRefItems[c->menuCursor]));
+        snprintf(text + len, sizeof(text) - len, "%s", char_ref_item(c->menuCursor));
         add_position(text, sizeof(text), c->menuCursor, CHARREF_ITEMS);
         PortA11y_Say(text, follow());
         break;
@@ -3821,6 +3844,12 @@ static void msg_window(void) {
         done = 1; /* (the board's button or training: sim_day says what it does, with the cursor) */
         return;
     }
+    if (dc_pass_window_shut()) {
+        shown = NULL; /* (forgotten, so that the same line is said again when the window opens with it: a second wrong
+                         password) */
+        done = 1;
+        return;
+    }
     if (gPortShen != NULL && !(gPortShen->flags & SHEN_FLAG_GREETED)) {
         first = sBlank; /* (the window's text is set while the dragon is still being summoned: wait for its voice) */
         return;
@@ -4235,6 +4264,16 @@ LAYOUT_ASSERT(offsetof(A11yDcPass, nameText) == 0x85C && offsetof(A11yDcPass, te
 extern A11yDcPass GAME_PTR gPortDcPass;  /* NULL outside the screen */
 extern char gDcPassKeys[2][5][14];       /* src/menu/menu_z_d.c */
 #define DCP_STARTED 4
+#define DCPASS_ST_TYPE 0  /* include/menu/menu_z.h */
+#define DCPASS_ST_SHOWN 2
+
+/* The password screen draws its message window every frame, with the guide's greeting in it from the start, but
+   slides it in only when a password is wrong (DcPass_Run: MsgWin_Open) and for the slot list: it is out of sight
+   while the password is typed and while the new character is shown. */
+static int dc_pass_window_shut(void) {
+    return gPortDcPass != NULL &&
+           (gPortDcPass->state == DCPASS_ST_TYPE || gPortDcPass->state == DCPASS_ST_SHOWN);
+}
 
 /* What the keyboard's codes 0..6 are (DCKEY_ / DCPASS_KEY_) and the symbols' names. */
 static const char *const kDcPassCodes[7] = {"Exit", "Switch capitals and small letters", "OK", "Delete", "0",
@@ -4794,8 +4833,10 @@ static void shen_menu(void) {
 /* ---- the item panel of the selects (the items of a set) ---- */
 
 /* include/menu/menu_g.h: ItemPanel (src/menu/menu_g.c), one per side, shared by every select that offers item sets
-   (the versus selects, the one-fighter and team selects): the set's items, up to seven rows and a "back" row, with
-   the ability limit the character has and what the set uses of it. Its names are the caller's text (section 15). */
+   (the versus selects, the one-fighter and team selects): the set's items, with the ability limit the character has
+   and what the set uses of it. Its names are the caller's text (section 15). The cursor goes through the rows in use
+   (`count`) and the eighth row (ITEMPANEL_LAST, menu_g.h's ITEMPANEL_BACK), which is always reachable: an item row
+   like the others (ItemPanel_Draw draws its item, X returns it), not a "back" button. */
 typedef struct {
     unsigned char type;      /* 0x00 */
     unsigned char unk1[2];
@@ -4812,7 +4853,7 @@ typedef struct {
     int limit;               /* 0xA0: item slots the character has */
     int used;                /* 0xA4: what the set takes of them */
     int count;               /* 0xA8: rows in use */
-    int cursor;              /* 0xAC: row, ITEMPANEL_BACK the "back" row */
+    int cursor;              /* 0xAC: row, 0..count - 1 or ITEMPANEL_LAST */
     uint16_t item[8];        /* 0xB0: item ids + 1, 0 empty */
     char unkC0[0x6C4 - 0xC0];
     A11yItemEntry GAME_PTR items; /* 0x6C4 */
@@ -4822,16 +4863,16 @@ LAYOUT_ASSERT(offsetof(A11yItemPanel, flags) == 0x94 && offsetof(A11yItemPanel, 
 extern A11yItemPanel GAME_PTR gItemPanel[2];
 #define ITEMPANEL_SHOWN 8
 #define ITEMPANEL_CLOSING 0x10
-#define ITEMPANEL_BACK 7
+#define ITEMPANEL_LAST 7 /* the eighth row, always reachable (menu_g.h: ITEMPANEL_BACK) */
 
 /* The panel of each side while it is open: the set, its character and the slots it takes, then the row under the
-   cursor (the item's name and the slots it takes, an empty row or "back"). With both sides' panels open, the side is
-   said first. */
+   cursor (the item's name and the slots it takes, or an empty row) with its place among the rows the cursor reaches.
+   With both sides' panels open, the side is said first. */
 static void item_panel(void) {
     static int open[2], row[2];
     A11yItemPanel GAME_PTR p;
     char text[A11Y_TEXT], name[256];
-    int side, id, both, n;
+    int side, id, both, n, rows, place;
 
     both = gItemPanel[0] != NULL && gItemPanel[1] != NULL && (gItemPanel[0]->flags & ITEMPANEL_SHOWN) &&
            (gItemPanel[1]->flags & ITEMPANEL_SHOWN);
@@ -4855,13 +4896,11 @@ static void item_panel(void) {
             PortA11y_Say(text, follow());
             text[n] = '\0'; /* (the prefix again for the row) */
         }
-        if (p->cursor == row[side] || p->cursor < 0 || p->cursor > ITEMPANEL_BACK) {
+        if (p->cursor == row[side] || p->cursor < 0 || p->cursor > ITEMPANEL_LAST) {
             continue;
         }
         row[side] = p->cursor;
-        if (p->cursor == ITEMPANEL_BACK) {
-            snprintf(text + n, sizeof(text) - n, "%s", tr("Back"));
-        } else if ((id = p->item[p->cursor]) == 0 || id > SAVE_ITEMS ||
+        if ((id = p->item[p->cursor]) == 0 || id > SAVE_ITEMS ||
                    text_line(name, sizeof(name), p->text[2], id - 1) == 0) {
             snprintf(text + n, sizeof(text) - n, "%s", tr("Empty slot"));
         } else if (p->items != NULL && p->items[id - 1].slots > 0) {
@@ -4869,9 +4908,10 @@ static void item_panel(void) {
         } else {
             snprintf(text + n, sizeof(text) - n, "%s", name);
         }
-        if (p->cursor != ITEMPANEL_BACK) {
-            add_position(text, sizeof(text), p->cursor, p->count > 0 ? p->count : 1);
-        }
+        /* the rows the cursor reaches: those in use, then the eighth (when they do not already take it) */
+        rows = p->count < 0 ? 0 : p->count > ITEMPANEL_LAST ? ITEMPANEL_LAST : p->count;
+        place = p->cursor == ITEMPANEL_LAST ? rows : p->cursor;
+        add_position(text, sizeof(text), place, rows + 1);
         PortA11y_Say(text, follow());
     }
 }
