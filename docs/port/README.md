@@ -3390,6 +3390,26 @@ the game uses.
   the rest) are in `sTbNetLines` (`src/menu/port_tbo.c`), so the translation catalogs have them; `es.json` has them
   in Spanish.
 
+## Screen reader: the boot screens read, and the Spanish disc's own words
+
+- **The logos** are said by name (Atari, FUNimation Entertainment, Okratron 5000, Bandai Namco Games, Spike,
+  CRIWARE: the order of `Logo_ShowAll`), and **the copyright page** with its whole text, as it stands on the screen
+  (a picture, in English on every disc).
+- **The World Tour's tournaments** are said in the game's order (include/menu/menu_j.h: World Tournament, World
+  Martial Arts Big Tournament, Cell Games, Otherworld, Yamcha Game): the reader had the second one last.
+- **A saga's episodes cleared** count only the saga's episodes (the save's word has more bits set: "16 of 3").
+- **The Disc Fusion and World Tour selects** keep the characters' names for the screens that show only faces (the
+  circuit's opponents were said with the English names).
+- **Spanish**: the menus say what the Spanish disc shows (taken from a player's video): "Gira Mundo Dragón",
+  "Entrenamiento" in the main menu, "Seleccionar escenario", "Índice de éxito", "Créditos del equipo", "Inicio",
+  "Registro de batalla", "Explicación", "Normal" and "Personalizada 1" for the item sets, "Color 1", "Solo", "Batalla
+  PD", "PD", "Tiempo duelo", "Dificultad COM", "Gira Mundial", "Libre", "Torneo Mundial", "Gran Torneo Mundial",
+  "Juegos Célula", "Torneo del más allá", "Básico", "Intermedio", "Avanzado", "Entrenamiento de batalla", "Tienda",
+  "Número 1 de 7: sin datos", "Mando", "Tipo cámara", "Cámara tipo A", "Vibración de la pantalla", "Ajuste pantalla",
+  "Predeterminado", "Altavoz", "Cambiar voces", "Tipo de control", "Pulsa el botón START", Shenron's "Elegir",
+  "Cancelar", "Explicación" and "¡Puntos Z conseguidos!". A label the game words otherwise in one place has a sense
+  key (`trc`): "main menu", "sim", "shenron", "item set".
+
 ## Menu fonts: two settings that draw text from a TrueType font (pull request #64, 2026-10-13)
 
 By Victorgonl (pull request #64), merged with fixes on top. Notes for users: `docs/port/menu_font.md`.
