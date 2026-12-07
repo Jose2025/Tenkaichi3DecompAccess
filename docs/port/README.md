@@ -3274,8 +3274,10 @@ the rest.
 - **The item panel of the selects** (`item_panel`, `gItemPanel`, src/menu/menu_g.c): the panel that a set's items
   open in (square on an item set). It is one module per side, shared by the versus selects, the one-fighter selects
   and the team selects, so it is read for all of them. When it opens: the set, its character and the slots it uses of
-  the character's ability limit; then the row under the cursor: the item and the slots it takes, an empty row, or
-  "Back". With both players' panels open, the player is said first. The selects no longer say "Item panel" themselves.
+  the character's ability limit; then the row under the cursor: the item and the slots it takes, or an empty row,
+  with its place among the rows the cursor reaches (the rows in use and the eighth, always reachable: an item row,
+  not "back", though menu_g.h calls it ITEMPANEL_BACK). With both players' panels open, the player is said first.
+  The selects no longer say "Item panel" themselves.
 - **Sim Dragon** (modes 22 and 23; `sim_day`, `sim_result`): on the board, the round, turn, level, the four stats and
   the items carried when it opens, and again with F3 (the gauges' key); the button or training under the cursor
   with the game's own line for it (the message window's, which `msg_window` then leaves alone); the turn as it
@@ -3350,6 +3352,30 @@ On top of the above (`port/src/a11y_game.c`; the lines in `port/lang/a11y_{es,de
 **Not run** either: a 32-bit syntax check with the layouts. To check in the game: the reward window's headings
 (the kind is the game's number: 7, "Unlocked", is a new mode or saga), and that the voices' row says the language
 the game uses.
+
+## Screen reader: two fixes (the password screen, the character reference)
+
+- **The Data Center's password screen** no longer says the guide's greeting while the password is typed. The screen
+  draws its message window every frame with the greeting in it, but slides it in only when a password is wrong and
+  for the slot list (`dc_pass_window_shut`: `msg_window` leaves it while it is out of sight, and forgets its line, so
+  a second wrong password is said again).
+- **The character reference's page items** are said with the game's words ("Character Introduction", "Voice
+  Playback", "Chi-Chi's Commentary", "View Model": the port's label catalog, `character-reference-normal/0/n`)
+  through the reader's lines, which spell out what the pictures shorten (the Spanish game's "Introduc. personajes",
+  "Ver mod."); in a language the reader has no line for, with the menu translation's text (`MenuTranslation_Text`).
+
+## Screen reader: the game's abbreviations said whole
+
+- **Word replacements** (`~word<tab>words` in `a11y_<code>.txt` or `a11y_<code>_own.txt`, on the game's own lines)
+  now find a word with its first letter in either case, and give the words said that case ("~mod." takes "Ver Mod."
+  and says "Ver Modelo"). `a11y_es.txt` carries the first list of the Spanish disc's abbreviations ("Introduc.",
+  "mod.", "niv.", "máx.", "pts.", ...): a word is replaced only when it stands whole, so a list longer than the disc
+  needs costs nothing.
+- **With `a11y_missing=1`** the words of the game's lines that look shortened (a full stop that ends no sentence:
+  a small letter, a digit, ')' ',' or ':' after it, or the end of a short line with no other stop) go to
+  `a11y_untranslated.txt` once each as `~word.<tab>`: finished with the whole word after the tab, the line goes into
+  `a11y_es_own.txt` (or the language's file). Lines of that kind already in `a11y_untranslated.txt` are not written
+  again.
 
 ## Menu fonts: two settings that draw text from a TrueType font (pull request #64, 2026-10-13)
 
