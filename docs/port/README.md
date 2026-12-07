@@ -3377,6 +3377,19 @@ the game uses.
   `a11y_es_own.txt` (or the language's file). Lines of that kind already in `a11y_untranslated.txt` are not written
   again.
 
+## Screen reader: Sim Dragon's events, more abbreviations, the quick match's answers
+
+- **Sim Dragon's board** says the lines of the event running itself (`sim_day`, state SCRIPT): a training's
+  "training..." line and its outcome, a rest, an event's story, each as its script puts it in the message window
+  (`msgLine`), and the question of a yes / no only once. The button and training lines lose their brackets
+  ("[Entrenar] Gasta salud..." is said "Entrenar. Gasta salud..."). The START window counts two rows when the run
+  carries no item (the game skips "Items" then): "Quit, 2 of 2".
+- **Abbreviations** from a player's log in `a11y_es.txt`: "Personaj. contraseña", "Aleator.", "Volver a selecc.
+  person.", "Volver menú princip.", "Goku (med)".
+- **The matchmaking's answers** (`port/src/gs/net_match.c`, "Quick match needs an official release of the game." and
+  the rest) are in `sTbNetLines` (`src/menu/port_tbo.c`), so the translation catalogs have them; `es.json` has them
+  in Spanish.
+
 ## Menu fonts: two settings that draw text from a TrueType font (pull request #64, 2026-10-13)
 
 By Victorgonl (pull request #64), merged with fixes on top. Notes for users: `docs/port/menu_font.md`.
