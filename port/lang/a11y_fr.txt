@@ -220,14 +220,14 @@ ae1c7f13b7c0c47f	Démarrer
 2cbcbf64d696b3b1	Classement
 # How to play
 60cc0d3776de9158	Comment jouer
-# Profile
-b061ff5a347a296e	Profil
-# Voice
-47a9f592c61daa59	Voix
-# Chi-Chi's comment
-f3a6514635067705	Commentaire de Chichi
-# Model
-5da52af9b083c29a	Modèle
+# Character Introduction
+cc37e5b537668d3c	Présentation du personnage
+# Voice Playback
+7209a22b4c13ed5e	Écouter les voix
+# Chi-Chi's Commentary
+8275a10a6a9cbbf9	Commentaires de Chichi
+# View Model
+e8f138659b472cd5	Voir le modèle
 # Buy
 166a4319b11387ab	Acheter
 # Collection

@@ -220,14 +220,14 @@ ae1c7f13b7c0c47f	Start
 2cbcbf64d696b3b1	Rangliste
 # How to play
 60cc0d3776de9158	Spielanleitung
-# Profile
-b061ff5a347a296e	Profil
-# Voice
-47a9f592c61daa59	Stimme
-# Chi-Chi's comment
-f3a6514635067705	Chichis Kommentar
-# Model
-5da52af9b083c29a	Modell
+# Character Introduction
+cc37e5b537668d3c	Charaktervorstellung
+# Voice Playback
+7209a22b4c13ed5e	Stimmwiedergabe
+# Chi-Chi's Commentary
+8275a10a6a9cbbf9	Chichis Kommentare
+# View Model
+e8f138659b472cd5	Modell ansehen
 # Buy
 166a4319b11387ab	Kaufen
 # Collection

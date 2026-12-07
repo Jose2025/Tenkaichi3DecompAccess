@@ -221,14 +221,14 @@ ae1c7f13b7c0c47f	Empezar
 2cbcbf64d696b3b1	Clasificación
 # How to play
 60cc0d3776de9158	Cómo se juega
-# Profile
-b061ff5a347a296e	Perfil
-# Voice
-47a9f592c61daa59	Voz
-# Chi-Chi's comment
-f3a6514635067705	Comentario de Milk
-# Model
-5da52af9b083c29a	Modelo
+# Character Introduction
+cc37e5b537668d3c	Introducción de personajes
+# Voice Playback
+7209a22b4c13ed5e	Reproducción de voz
+# Chi-Chi's Commentary
+8275a10a6a9cbbf9	Comentarios de Chi-Chi
+# View Model
+e8f138659b472cd5	Ver modelo
 # Buy
 166a4319b11387ab	Comprar
 # Collection
@@ -1700,3 +1700,33 @@ d8417b41ca27bc8f	Escenario nuevo
 4979c76d360f06b1	Zeni
 # small %c
 2e59adacc8eece10	minúscula %c
+# Abbreviations of the game's own text, said whole ("~word.<tab>words": the word, its full stop taken with it, and
+# its first letter in either case). With a11y_missing=1 the ones not here go to a11y_untranslated.txt as "~word.<tab>".
+~Introduc.	Introducción
+~mod.	modelo
+~pers.	personaje
+~niv.	nivel
+~máx.	máximo
+~mín.	mínimo
+~pts.	puntos
+~ptos.	puntos
+~atq.	ataque
+~def.	defensa
+~vel.	velocidad
+~exp.	experiencia
+~config.	configuración
+~dific.	dificultad
+~info.	información
+~pág.	página
+~núm.	número
+~aprox.	aproximadamente
+~tot.	total
+~descr.	descripción
+~instruc.	instrucciones
+~combin.	combinación
+~transf.	transformación
+~transform.	transformación
+~pot.	potencia
+~resist.	resistencia
+~punt.	puntuación
+~recup.	recuperación
