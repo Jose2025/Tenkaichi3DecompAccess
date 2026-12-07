@@ -3094,7 +3094,7 @@ Settings (`bt3_settings.txt`; none of them in the settings window):
 | `a11y_radar_side`, `a11y_radar_volume` | the player the radar follows, 1 or 2 (default 1); the tone's volume, percent (default 50; 0: none) |
 | `a11y_radar_flip` | 1 swaps left and right, 2 ahead and behind, 3 both: for a camera whose axes are the other way round than assumed (see below) |
 | `a11y_menu_voices`, `a11y_fight_voices` | the game's two voice channels, percent of their own volume, in the menus (default 50, so the reader is heard over the guides) and in a battle (default: the same) |
-| `a11y_lang="pt"` | the language, a code of two or three letters (default: the system's) |
+| `a11y_lang="pt"` | the language, a code of two or three letters (default: the game's, `menu_lang`; without one, the system's) |
 | `a11y_log=1` | what is said, into `a11y_log.txt` in the program's folder |
 | `a11y_missing=1` | out of English, each line said without a translation, once, into `a11y_untranslated.txt` |
 
@@ -3409,6 +3409,15 @@ the game uses.
   "Predeterminado", "Altavoz", "Cambiar voces", "Tipo de control", "Pulsa el botón START", Shenron's "Elegir",
   "Cancelar", "Explicación" and "¡Puntos Z conseguidos!". A label the game words otherwise in one place has a sense
   key (`trc`): "main menu", "sim", "shenron", "item set".
+
+## Screen reader: the game's language
+
+- **The reader speaks the game's language** (`menu_lang`, as the language select at the start or F1 > UI > Language
+  chose it, or `$BT3_MENU_LANG`), no longer the system's: a German game on a Spanish system said its own labels in
+  Spanish. `a11y_lang` (or `$BT3_A11Y_LANG`) still chooses another; the system's language is the default only
+  while the game has none.
+- **The language select at the start** switches the reader at once (`PortA11y_LanguageChosen`): the lines of the
+  language chosen are read, the old ones stay in memory for the labels being drawn.
 
 ## Menu fonts: two settings that draw text from a TrueType font (pull request #64, 2026-10-13)
 
