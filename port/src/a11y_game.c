@@ -5223,8 +5223,35 @@ static void sim_rocks(A11ySimDay GAME_PTR d, int fresh) {
 
 /* The board: the button or the training under the cursor with what the game says it does, the yes / no of an event,
    the fight announced, the START window and its items, the turn when it changes and what an event changed. */
+/* A line of the board's message window as said: "[Train] Spend health..." without the brackets ("Train. Spend
+   health..."), the name being the button's. */
+static void sim_unbracket(char *line) {
+    char *end;
+    size_t n;
+
+    if (line[0] != '[' || (end = strchr(line, ']')) == NULL || end == line + 1) {
+        return;
+    }
+    n = (size_t)(end - line - 1);
+    memmove(line, line + 1, n);
+    line[n] = '.';
+    memmove(line + n + 1, end + 1, strlen(end + 1) + 1);
+}
+
+/* 1 while the run carries an item (the START window's second row is skipped without one). */
+static int sim_has_items(void) {
+    int i;
+
+    for (i = 0; i < 3; i++) {
+        if (SIM_RUN->item[i] >= 0) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
 static void sim_day(void) {
-    static int open, state, cur, turn, event, versus;
+    static int open, state, cur, turn, event, versus, said = -1;
     A11ySimDay GAME_PTR d = gSimDay;
     A11ySimRun GAME_PTR r;
     char text[A11Y_TEXT], line[A11Y_TEXT], name[128], foe[128];
@@ -5233,6 +5260,7 @@ static void sim_day(void) {
     sSimMsg = 0;
     if (d == NULL || gProgress == NULL) {
         open = 0;
+        said = -1;
         return;
     }
     if (!(d->flags & SIMDAY_STARTED)) {
@@ -5265,6 +5293,7 @@ static void sim_day(void) {
                       d->msgText, (d->state == SIMDAY_ST_BOARD ? SIMDAY_LINE_BUTTON : SIMDAY_LINE_TRAIN) + now) == 0) {
             snprintf(line, sizeof(line), trc("menu", "Item %d"), now + 1);
         }
+        sim_unbracket(line);
         say_item(line, now, d->state == SIMDAY_ST_BOARD ? 4 : 3, follow());
         break;
     case SIMDAY_ST_SELECT: /* the question (the message window's line, said here with the answer) and yes / no */
@@ -5272,9 +5301,11 @@ static void sim_day(void) {
         now = d->cur[SIMDAY_ST_SELECT];
         if ((entered || now != cur) && now >= 0 && now < 2) {
             cur = now;
-            if (entered && d->msgLine >= 0 && text_line(line, sizeof(line), d->msgText, d->msgLine) > 0) {
+            if (entered && d->msgLine >= 0 && d->msgLine != said &&
+                text_line(line, sizeof(line), d->msgText, d->msgLine) > 0) {
                 PortA11y_Say(line, A11Y_INTERRUPT);
             }
+            said = d->msgLine;
             say_item(tr(now == 0 ? "Yes" : "No"), now, 2, entered ? 0 : follow());
         }
         break;
@@ -5287,11 +5318,15 @@ static void sim_day(void) {
             PortA11y_Say(text, 0);
         }
         break;
-    case SIMDAY_ST_WINDOW:
+    case SIMDAY_ST_WINDOW: /* (without an item the game skips "Items": two rows then) */
         now = d->cur[SIMDAY_ST_WINDOW];
         if ((entered || now != cur) && now >= 0 && now < 3) {
             cur = now;
-            say_item(tr(kSimWindow[now]), now, 3, follow());
+            if (sim_has_items()) {
+                say_item(tr(kSimWindow[now]), now, 3, follow());
+            } else {
+                say_item(tr(kSimWindow[now]), now == 2 ? 1 : 0, 2, follow());
+            }
         }
         break;
     case SIMDAY_ST_WINDOW_ITEMS:
@@ -5302,6 +5337,15 @@ static void sim_day(void) {
         }
         break;
     case SIMDAY_ST_SCRIPT:
+        /* the event's lines (a training's "training..." and its outcome, a rest, an event's story): its script puts
+           them in the message window one at a time, each waiting for the button */
+        sSimMsg = 1;
+        if (d->msgLine >= 0 && d->msgLine != said) {
+            if (text_line(line, sizeof(line), d->msgText, d->msgLine) > 0) {
+                PortA11y_Say(line, d->event == SIMEV_CARDS || d->event == SIMEV_SHELLS ? 0 : follow());
+            }
+        }
+        said = d->msgLine;
         if (d->event != event) {
             event = d->event;
             entered = 1;
@@ -5317,6 +5361,9 @@ static void sim_day(void) {
     }
     if (d->state != SIMDAY_ST_SCRIPT) {
         event = -1;
+        if (d->state != SIMDAY_ST_SELECT) {
+            said = -1;
+        }
     }
     state = d->state;
     sim_changes(0);
