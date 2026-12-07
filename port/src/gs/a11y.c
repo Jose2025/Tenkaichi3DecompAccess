@@ -18,6 +18,17 @@
  *                     a11y_log=1        the log below, into a11y_log.txt in the program's folder (for a report)
  *                     a11y_cue_volume   the fight's cues (a11y_game.c: a transformation or the Ultimate Blast within
  *                                       reach), in percent: default 60, 0 turns them off
+ *                     a11y_key_foe1     the keys that say where the rival is, from player 1's and player 2's side, in a
+ *                     a11y_key_foe2     fight: how far, in which direction and how high (default F5 and F6)
+ *                     a11y_key_radar    switches the radar on and off (default F7): a short tone, repeated, that says
+ *                                       where the rival is (PortA11y_Ping); a11y_radar=1 has it on from the start
+ *                     a11y_radar_side   the player the radar follows, 1 or 2 (default 1)
+ *                     a11y_radar_volume the radar's tone, in percent: default 50, 0 turns it off
+ *                     a11y_radar_flip   1 swaps left and right, 2 ahead and behind: for a camera whose axes are the
+ *                                       other way round than a11y_game.c assumes (add them: 3 swaps both)
+ *                     a11y_subtitles    1 (default) reads the lines a voice also says (the guides', the story's)
+ *                     a11y_alerts       whose health is said at 50, 25 and 10 percent: 1 player 1, 2 player 2, 3 both
+ *                                       (default 3), 0 none
  *                     a11y_lang="pt"    the language to speak, a code of two or three letters (default: the
  *                                       system's preferred language)
  *                     a11y_missing=1    out of English, adds each line said without a translation, once, to
@@ -204,9 +215,12 @@ static PrismBackend *choose_backend(PrismContext *ctx) {
 
 static volatile int sOn; /* set once by the game's thread before the speaker starts; read by the render thread */
 static int sRepeatKey, sGaugeKey[2], sCueVolume;
+static int sFoeKey[2], sRadarKey, sRadarVolume;
 static int sTranslate;         /* the language is not English */
 static char sLang[4] = "en";   /* its code: two or three small letters */
 static int sFrame; /* blanks since the start (only for the log) */
+static SDL_AtomicInt sFoeAsk;  /* the rival's place asked for and not said yet: 1 + the player's side, 0 none */
+static SDL_AtomicInt sRadarPress; /* the radar's key pressed and not taken yet */
 static SDL_AtomicInt sAsk;   /* the gauges asked for and not said yet: 1 + the player's side, 0 none */
 static SDL_AtomicInt sFight; /* 1 while a fight is on with no menu over it (a11y_game.c says so every blank) */
 static float sTouchX = -1;   /* where a finger last touched the controller's touchpad, 0 left to 1 right (render
@@ -514,6 +528,18 @@ const char *PortA11y_Label(const char *label) {
     return sOn ? label_line(label, NULL) : label;
 }
 
+/* A text a window drew (gs/ui_a11y.cpp): the line the files have for it, as it is, or the text itself. It is the text
+   as drawn, so a '%' in it is a '%' and no conversion (label_line would not take "100% is"), and a text without a line
+   is not noted in a11y_untranslated.txt (most of them are numbers). */
+const char *PortA11y_Said(const char *text) {
+    const char *line;
+
+    if (!sOn || !sTranslate || text == NULL || text[0] == '\0' || (line = find_line(text, 0)) == NULL) {
+        return text;
+    }
+    return line;
+}
+
 /* The same for a label that some language says another way in this sense ("song": a feminine noun in Spanish). */
 const char *PortA11y_TrSense(const char *sense, const char *label) {
     return label_line(label, sense);
@@ -638,6 +664,11 @@ static void start(void) {
     sGaugeKey[1] = Port_Setting("a11y_key_gauges2", SDL_SCANCODE_F4);
     sCueVolume = Port_Setting("a11y_cue_volume", 60);
     sCueVolume = sCueVolume < 0 ? 0 : sCueVolume > 100 ? 100 : sCueVolume;
+    sFoeKey[0] = Port_Setting("a11y_key_foe1", SDL_SCANCODE_F5);
+    sFoeKey[1] = Port_Setting("a11y_key_foe2", SDL_SCANCODE_F6);
+    sRadarKey = Port_Setting("a11y_key_radar", SDL_SCANCODE_F7);
+    sRadarVolume = Port_Setting("a11y_radar_volume", 50);
+    sRadarVolume = sRadarVolume < 0 ? 0 : sRadarVolume > 100 ? 100 : sRadarVolume;
     sLock = SDL_CreateMutex();
     sWake = SDL_CreateCondition();
     if (sLock == NULL || sWake == NULL || SDL_CreateThread(speaker, "a11y", NULL) == NULL) {
@@ -732,6 +763,10 @@ void PortA11y_Event(const SDL_Event *ev) {
             PortA11y_Repeat();
         } else if ((int)ev->key.scancode == sGaugeKey[0] || (int)ev->key.scancode == sGaugeKey[1]) {
             SDL_SetAtomicInt(&sAsk, (int)ev->key.scancode == sGaugeKey[0] ? 1 : 2);
+        } else if ((int)ev->key.scancode == sFoeKey[0] || (int)ev->key.scancode == sFoeKey[1]) {
+            SDL_SetAtomicInt(&sFoeAsk, (int)ev->key.scancode == sFoeKey[0] ? 1 : 2);
+        } else if ((int)ev->key.scancode == sRadarKey) {
+            SDL_SetAtomicInt(&sRadarPress, 1);
         }
     } else if (ev->type == SDL_EVENT_GAMEPAD_BUTTON_DOWN && ev->gbutton.button == SDL_GAMEPAD_BUTTON_TOUCHPAD) {
         side = sTouchX >= 0.5f ? 1 : 0;
@@ -760,6 +795,27 @@ int PortA11y_GaugesAsked(int fight) {
         ask = 1 + (sFrame / every & 1);
     }
     return ask;
+}
+
+/* For a11y_game.c, once per blank: the rival's place asked for since the last call (1 + the player's side whose
+   view it is told from, 0 none). BT3_A11Y_FOE=<n> asks every n blanks, player 1's and player 2's in turn (tests). */
+int PortA11y_FoeAsked(void) {
+    static int every = -1;
+    int ask;
+
+    if (every < 0) {
+        every = getenv("BT3_A11Y_FOE") != NULL ? atoi(getenv("BT3_A11Y_FOE")) : 0;
+    }
+    ask = SDL_SetAtomicInt(&sFoeAsk, 0);
+    if (ask == 0 && every > 0 && sFrame % every == 0) {
+        ask = 1 + (sFrame / every & 1);
+    }
+    return ask;
+}
+
+/* 1 once for each press of the radar's key. */
+int PortA11y_RadarPressed(void) {
+    return SDL_SetAtomicInt(&sRadarPress, 0);
 }
 
 /* ---- the fight's cues ---- */
@@ -825,17 +881,14 @@ static int cue_pcm(int side, int kind, int16_t *out) {
 
 /* A cue for a11y_game.c (the game's thread), made here, not one of the game's sounds: kind 0, one transformation
    more can be taken; kind 1, the Ultimate Blast can be fired. Two at the same time sound one after the other. */
-void PortA11y_Cue(int side, int kind) {
-    static int16_t buf[CUE_MAX * 2];
+/* The stream the cues and the radar's tone are played on, made when first needed (1: there is one). */
+static int cue_stream(void) {
     SDL_AudioDeviceID dev;
     SDL_AudioSpec spec;
 
-    if (!sOn || sCueVolume <= 0 || (unsigned)kind > 1) {
-        return;
-    }
     if (sCue == NULL && !sCueTried) {
         if ((dev = Port_AudioDevice()) == 0) {
-            return; /* (no sound device, or none yet) */
+            return 0; /* (no sound device, or none yet) */
         }
         sCueTried = 1;
         spec.format = SDL_AUDIO_S16;
@@ -846,9 +899,52 @@ void PortA11y_Cue(int side, int kind) {
             sCue = NULL;
         }
     }
-    if (sCue != NULL) {
+    return sCue != NULL;
+}
+
+void PortA11y_Cue(int side, int kind) {
+    static int16_t buf[CUE_MAX * 2];
+
+    if (!sOn || sCueVolume <= 0 || (unsigned)kind > 1) {
+        return;
+    }
+    if (cue_stream()) {
         SDL_PutAudioStreamData(sCue, buf, cue_pcm(side, kind, buf) * 4);
     }
+}
+
+#define PING_LEN (CUE_RATE * 70 / 1000) /* the radar's tone: 70 ms */
+
+/* The radar's tone (a11y_game.c, fight_radar), made here like the cues, not one of the game's sounds. `pan` is
+   -1 (the rival is on the left) to 1 (on the right), `closeness` 0 (far) to 1 (touching) and sets the loudness,
+   `freq` is the pitch in Hz (a11y_game.c raises it when the rival is above and lowers it when it is below), and
+   `behind` gives the tone a buzzing edge in place of a pure one. Equal power between the two sides. A tone is left
+   out while more than 300 ms of sound are waiting, so that a slow device does not build up a delay. */
+void PortA11y_Ping(float pan, float closeness, float freq, int behind) {
+    static int16_t buf[PING_LEN * 2];
+    float gain, left, right, phase = 0.0f, env, s;
+    int i;
+
+    if (!sOn || sRadarVolume <= 0 || !cue_stream() || SDL_GetAudioStreamQueued(sCue) > CUE_RATE * 4 * 300 / 1000) {
+        return;
+    }
+    pan = pan < -1.0f ? -1.0f : pan > 1.0f ? 1.0f : pan;
+    closeness = closeness < 0.0f ? 0.0f : closeness > 1.0f ? 1.0f : closeness;
+    freq = freq < 100.0f ? 100.0f : freq > 2000.0f ? 2000.0f : freq;
+    gain = 0.3f * (float)sRadarVolume / 100.0f * (0.3f + 0.7f * closeness);
+    left = cosf((pan + 1.0f) * 0.7853982f); /* (pi / 4) */
+    right = sinf((pan + 1.0f) * 0.7853982f);
+    for (i = 0; i < PING_LEN; i++) {
+        phase += CUE_TAU * freq / CUE_RATE;
+        phase -= phase > CUE_TAU ? CUE_TAU : 0.0f;
+        s = behind ? 0.6f * sinf(phase) + 0.3f * sinf(2.0f * phase) + 0.2f * sinf(3.0f * phase) : sinf(phase);
+        /* in over 5 ms, then a straight fall to nothing */
+        env = i < CUE_EDGE ? (float)i / CUE_EDGE : (float)(PING_LEN - i) / (PING_LEN - CUE_EDGE);
+        s *= env * gain;
+        buf[i * 2] = (int16_t)(s * left * 32767.0f);
+        buf[i * 2 + 1] = (int16_t)(s * right * 32767.0f);
+    }
+    SDL_PutAudioStreamData(sCue, buf, PING_LEN * 4);
 }
 
 /* One of the game's strings (UTF-16 in the machine's order, U+FEFF first, '\n' between lines) as UTF-8 on one
