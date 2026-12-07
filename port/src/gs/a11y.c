@@ -310,7 +310,9 @@ static int SDLCALL speaker(void *unused) {
  *
  * Either file may also have lines "~word<tab>words": in the game's own lines (not the labels) that whole word is
  * said as the words after the tab. A full stop at the word's end ("~Abbr.<tab>Abbreviation") is taken with the word
- * when one follows it. For a disc whose text abbreviates, or spells a name otherwise than the player wants. */
+ * when one follows it. The word's first letter is taken in either case ("~mod." takes "Mod." too, said "Modelo").
+ * For a disc whose text abbreviates, or spells a name otherwise than the player wants. With a11y_missing=1 the words
+ * of the game's lines that look shortened go to a11y_untranslated.txt as "~word.<tab>", to finish and keep. */
 
 typedef struct {
     uint64_t hash;
@@ -556,6 +558,9 @@ static FILE *open_missing(const char *base) {
         while (fgets(line, sizeof(line), fp) != NULL && sMissedCount < (int)(sizeof(sMissed) / sizeof(sMissed[0]))) {
             if (start && strlen(line) > 16 && line[16] == '\t') {
                 sMissed[sMissedCount++] = strtoull(line, NULL, 16);
+            } else if (start && line[0] == '~' && strchr(line, '\t') != NULL) {
+                *strchr(line, '\t') = '\0';
+                sMissed[sMissedCount++] = fnv1a(line);
             }
             start = strchr(line, '\n') != NULL;
         }
@@ -569,37 +574,100 @@ static int word_byte(char c) {
     return (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (uint8_t)c >= 0x80;
 }
 
-/* The files' word replacements ("~word<tab>words") on `out` (n bytes, room for cap with the terminator); returns the
-   new length. A replacement that does not fit is left out. */
-static int own_words(char *out, int n, int cap) {
-    size_t from, to;
+/* `c` with the case of an ASCII letter turned the other way (any other byte as it is). */
+static char other_case(char c) {
+    return (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') ? (char)(c ^ 0x20) : c;
+}
+
+/* One word replacement on `out` (n bytes, room for cap with the terminator), its word starting with `first` (the
+   file's own first letter, or the other case of it: then the words said start in that case too). Returns the new
+   length. A replacement that does not fit is left out. */
+static int own_word(char *out, int n, int cap, const A11yWord *w, char first) {
+    size_t from = strlen(w->from), to = strlen(w->to), take;
+    int upper = first != w->from[0];
     char *p;
+
+    for (p = strchr(out, first); p != NULL; p = strchr(p, first)) {
+        if ((p > out && word_byte(p[-1])) || strncmp(p + 1, w->from + 1, from - 1) != 0 || word_byte(p[from])) {
+            p++;
+            continue;
+        }
+        take = from + (w->dot && p[from] == '.');
+        if (n + (int)to - (int)take >= cap) {
+            break;
+        }
+        memmove(p + to, p + take, n - (size_t)(p - out) - take + 1);
+        memcpy(p, w->to, to);
+        if (upper) {
+            p[0] = other_case(p[0]);
+        }
+        n += (int)to - (int)take;
+        p += to;
+    }
+    return n;
+}
+
+/* The files' word replacements ("~word<tab>words") on `out`; returns the new length. A word is found with its first
+   letter in either case ("~mod." takes "Mod." too, said "Modelo"). */
+static int own_words(char *out, int n, int cap) {
     int k;
 
     if (cap <= 0) {
         return n;
     }
     for (k = 0; k < sWordCount; k++) {
-        to = strlen(sWords[k].to);
-        for (p = strstr(out, sWords[k].from); p != NULL; p = strstr(p, sWords[k].from)) {
-            from = strlen(sWords[k].from);
-            if ((p > out && word_byte(p[-1])) || word_byte(p[from])) {
-                p++;
-                continue;
-            }
-            if (sWords[k].dot && p[from] == '.') {
-                from++;
-            }
-            if (n + (int)to - (int)from >= cap) {
-                break;
-            }
-            memmove(p + to, p + from, n - (size_t)(p - out) - from + 1);
-            memcpy(p, sWords[k].to, to);
-            n += (int)to - (int)from;
-            p += to;
+        n = own_word(out, n, cap, &sWords[k], sWords[k].from[0]);
+        if (other_case(sWords[k].from[0]) != sWords[k].from[0]) {
+            n = own_word(out, n, cap, &sWords[k], other_case(sWords[k].from[0]));
         }
     }
     return n;
+}
+
+/* With a11y_missing=1: the words of one of the game's lines (`out`, after the replacements) that look shortened, put
+   in a11y_untranslated.txt once each as "~word.<tab>", to be finished with the whole word and kept in a11y_<code>.txt
+   or a11y_<code>_own.txt. Shortened: 2 to 12 bytes of letters and a full stop that is not a sentence's end, so one
+   with a small letter, a digit or ')' ',' ':' after it ("Introduc. personajes"), or the end of a short line with no
+   other stop ("Ver mod."). */
+static void note_short_words(const char *out) {
+    char word[16];
+    const char *p, *s, *q;
+    int len = (int)strlen(out), dots = 0, i;
+    uint64_t hash;
+
+    if (sMissing == NULL) {
+        return;
+    }
+    for (p = out; *p != '\0'; p++) {
+        dots += *p == '.' || *p == '!' || *p == '?';
+    }
+    for (p = out; (p = strchr(p, '.')) != NULL; p++) {
+        for (s = p; s > out && word_byte(s[-1]); s--) {
+        }
+        if (p - s < 2 || p - s > 12 || (s > out && (s[-1] == '.' || s[-1] == '-')) || p[1] == '.') {
+            continue;
+        }
+        for (q = p + 1; *q == ' '; q++) {
+        }
+        if (!(*q == '\0' ? len <= 40 && dots == 1 && q == p + 1
+                          : (*q >= 'a' && *q <= 'z') || (*q >= '0' && *q <= '9') || strchr("),:", *q) != NULL ||
+                                ((uint8_t)q[0] == 0xC3 && (uint8_t)q[1] >= 0xA0 && (uint8_t)q[1] <= 0xBF))) {
+            continue;
+        }
+        word[0] = '~';
+        memcpy(word + 1, s, (size_t)(p - s) + 1);
+        word[p - s + 2] = '\0';
+        hash = fnv1a(word);
+        SDL_LockMutex(sLock);
+        for (i = 0; i < sMissedCount && sMissed[i] != hash; i++) {
+        }
+        if (i == sMissedCount && sMissedCount < (int)(sizeof(sMissed) / sizeof(sMissed[0]))) {
+            sMissed[sMissedCount++] = hash;
+            fprintf(sMissing, "%s\t\n", word);
+            fflush(sMissing);
+        }
+        SDL_UnlockMutex(sLock);
+    }
 }
 
 /* The language from a code like "pt-BR" or "es_AR": its first letters, lowercase, at most three. The code becomes
@@ -993,5 +1061,7 @@ int PortA11y_Utf8(char *out, int cap, const uint16_t *str) {
     if (cap > 0) {
         out[n] = '\0';
     }
-    return own_words(out, translated_line(out, cap, n), cap);
+    n = own_words(out, translated_line(out, cap, n), cap);
+    note_short_words(out);
+    return n;
 }
