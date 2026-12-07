@@ -1703,6 +1703,14 @@ d8417b41ca27bc8f	Escenario nuevo
 # Abbreviations of the game's own text, said whole ("~word.<tab>words": the word, its full stop taken with it, and
 # its first letter in either case). With a11y_missing=1 the ones not here go to a11y_untranslated.txt as "~word.<tab>".
 ~Introduc.	Introducción
+~Personaj. contraseña	Personaje de contraseña
+~Personaj.	Personaje
+~Aleator.	Aleatorio
+~selecc.	selección de
+~person.	personaje
+~princip.	principal
+~Volver menú	Volver al menú
+~med	medio
 ~mod.	modelo
 ~pers.	personaje
 ~niv.	nivel
