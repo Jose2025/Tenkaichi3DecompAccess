@@ -546,11 +546,24 @@ static void dialog(void) {
 }
 
 /* The boot screens, which are pictures: the six logos and the copyright page that comes before the title (the game
-   keeps which one in gPortBootScreen: src/menu/menu_i_c.c). Said once each, in order. */
+   keeps which one in gPortBootScreen: src/menu/menu_i_c.c). Said once each, in order: the logo's name, and the
+   copyright page's text as it stands on it (in English on every disc: it is a picture). */
 extern int gPortBootScreen;
+static const char *const kBootLogos[6] = {
+    "Atari", "FUNimation Entertainment", "Okratron 5000", "Bandai Namco Games", "Spike", "CRIWARE",
+};
+static const char kCopyright[] =
+    "\xC2\xA9 2007 Atari, Inc. All rights reserved. \xC2\xA9 2007 BIRD STUDIO/SHUEISHA, TOEI ANIMATION. Licensed by "
+    "FUNimation Productions, Ltd. All Rights Reserved. Dragon Ball, Dragon Ball Z, Dragon Ball GT, and all logos, "
+    "character names and distinctive likenesses thereof are trademarks of TOEI ANIMATION. Developed by NAMCO BANDAI "
+    "Games Inc. GAME: \xC2\xA9 2007 NAMCO BANDAI Games Inc. Marketed and distributed by Atari, Inc., New York, NY. Atari "
+    "and the Atari logo are trademarks owned by Atari Interactive, Inc. All other trademarks are the property of their "
+    "respective owners. \"PlayStation\" and the \"PS\" Family logo are registered trademarks of Sony Computer "
+    "Entertainment Inc. The ESRB rating icons are registered trademarks of the Entertainment Software Association.";
+static void say_long(const char *text, int flags);
 static void boot_screens(void) {
     static int last;
-    char text[A11Y_TEXT];
+    char text[sizeof(kCopyright) + 128];
     int now = gPortBootScreen;
 
     if (now == last) {
@@ -558,10 +571,10 @@ static void boot_screens(void) {
     }
     last = now;
     if (now >= 1 && now <= 6) {
-        snprintf(text, sizeof(text), tr("Logo %d of %d"), now, 6);
-        PortA11y_Say(text, A11Y_INTERRUPT);
+        PortA11y_Say(kBootLogos[now - 1], A11Y_INTERRUPT);
     } else if (now == 10) {
-        PortA11y_Say(tr("Copyright notice"), A11Y_INTERRUPT);
+        snprintf(text, sizeof(text), "%s. %s", tr("Copyright notice"), kCopyright);
+        say_long(text, A11Y_INTERRUPT);
     }
 }
 
@@ -614,7 +627,7 @@ static void main_menu(void) {
         open = 1;
     }
     if (cur != item) {
-        say_item(cur == 11 ? "Tenkaichi Budokai Online" : tr(kMainMenuItems[cur]), index, m->itemCount, follow());
+        say_item(cur == 11 ? "Tenkaichi Budokai Online" : trc("main menu", kMainMenuItems[cur]), index, m->itemCount, follow());
         item = cur;
     }
 }
@@ -919,7 +932,7 @@ static const char *const kTourTop[2] = {
     "Open tournament", "Free play",
 };
 static const char *const kTourNames[TOUR_COUNT] = {
-    "World Tournament", "Cell Games", "Other World Tournament", "Yamcha Game", "Tenkaichi Budokai",
+    "World Tournament", "World Martial Arts Big Tournament", "Cell Games", "Other World Tournament", "Yamcha Game",
 };
 static const char *const kTourLevels[TOUR_LEVELS] = {
     "Novice", "Advanced", "Expert",
@@ -1168,7 +1181,8 @@ static void hist_select(void) {
                 n += snprintf(text + n, sizeof(text) - n, tr(", new"));
             }
             snprintf(text + n, sizeof(text) - n, tr(", %d of %d episodes cleared"),
-                     bit_count((unsigned)gSaveData->slot[id].val[1]), kHistEpisodes[id]);
+                     bit_count((unsigned)gSaveData->slot[id].val[1] & ((1U << kHistEpisodes[id]) - 1)),
+                     kHistEpisodes[id]);
         }
         say_item(text, cur, real, follow());
         break;
@@ -1288,6 +1302,7 @@ extern A11yTrain GAME_PTR gTrain;
 #define TRAIN_CLASSES 3
 
 /* Provisional: they say what the plates lead to; the pictures are not yet read from the disc. */
+static const char *const kTrainClasses[3] = {"Basic", "Intermediate", "Advanced"};
 static const char *const kTrainTop[2] = {
     "Free practice, choose a character", "Lessons",
 };
@@ -1338,7 +1353,7 @@ static void train_menu(void) {
         if (cur < 0 || cur >= TRAIN_CLASSES) {
             break;
         }
-        n = snprintf(text, sizeof(text), tr("Class %d"), cur + 1);
+        n = snprintf(text, sizeof(text), "%s", tr(kTrainClasses[cur]));
         if (gSaveData != NULL && m->count[cur] > 0 && m->count[cur] <= 15) {
             snprintf(text + n, sizeof(text) - n, tr(", %d of %d lessons cleared"),
                      bit_count((unsigned)gSaveData->trainClear[cur] & ((1U << m->count[cur]) - 1)), m->count[cur]);
@@ -1484,7 +1499,7 @@ extern A11ySimTop GAME_PTR gSimTop;
 
 /* Descriptive: the plates are pictures. */
 static const char *const kSimTopPlates[SIMTOP_PLATES] = {
-    "Start", "Ranking", "How to play",
+    "Start", "Battle record", "Explanation",
 };
 
 /* Row `row` of the ranking. Its portrait is the only thing that says who it was, so the character is left out. */
@@ -1519,7 +1534,7 @@ static void sim_top(void) {
         }
         level = m->level;
         item = m->cur[0];
-        say_item(tr(kSimTopPlates[item]), item, SIMTOP_PLATES, follow());
+        say_item(trc("sim", kSimTopPlates[item]), item, SIMTOP_PLATES, follow());
         break;
     case SIMTOP_LV_RANKING:
         if (m->top < 0 || m->top > SIMTOP_RANKS - SIMTOP_SHOWN || (level == SIMTOP_LV_RANKING && m->top == top)) {
@@ -1765,7 +1780,7 @@ static void char_side(A11yCharSel GAME_PTR cs, int i) {
         pos = s->customPlate;
         count = cs->customRows[i];
         if (pos == 0) {
-            snprintf(what, sizeof(what), "%s", tr("No items"));
+            snprintf(what, sizeof(what), "%s", trc("item set", "No items"));
         } else {
             snprintf(what, sizeof(what), tr("Item set %d"), pos);
         }
@@ -1973,7 +1988,7 @@ static void fighter_pick(const A11yPick *p, int entrant, int entrants, int team)
         pos = e->custom;
         count = p->customCount;
         if (pos == 0) {
-            snprintf(what, sizeof(what), "%s", tr("No items"));
+            snprintf(what, sizeof(what), "%s", trc("item set", "No items"));
         } else {
             snprintf(what, sizeof(what), tr("Item set %d"), pos);
         }
@@ -2030,6 +2045,7 @@ static void solo_select(void) {
     }
     if (!open) {
         pick_open("Choose your fighter");
+        name_cache_fill(s->nameText, s->formText);
         open = 1;
     }
     p.nameText = s->nameText;
@@ -2063,6 +2079,7 @@ static void entry_select(void) {
     }
     if (!open) {
         pick_open("Tournament entry");
+        name_cache_fill(s->nameText, s->formText);
         open = 1;
     }
     p.nameText = s->nameText;
@@ -2323,7 +2340,7 @@ static void team_side(A11yTeamSel GAME_PTR ts, int i) {
         pos = mb->plate;
         count = ts->plateCount[i];
         if (pos == 0) {
-            snprintf(what, sizeof(what), "%s", tr("No items"));
+            snprintf(what, sizeof(what), "%s", trc("item set", "No items"));
         } else {
             snprintf(what, sizeof(what), tr("Item set %d"), pos);
         }
@@ -4746,7 +4763,7 @@ static void evo_custom(void) {
 }
 
 /* (ShenCfm_Update: cursor 0 answers yes, 1 no, and 2 opens the details; the header's comment has the last two swapped) */
-static const char *const kShenCfm[3] = {"Yes", "No", "Details"};
+static const char *const kShenCfm[3] = {"Choose", "Cancel", "Details"};
 
 /* One wish of the list: row `n` from the first (the nodes are linked in a circle). The name is the game's line
    `no` of the rows' text, +4 for the dragon that grants three wishes, +11 for the third one. */
@@ -4809,7 +4826,7 @@ static void shen_menu(void) {
         if (state != SHEN_ST_CONFIRM && shen_wish_name(w, w->cursor, name, sizeof(name)) > 0) {
             snprintf(text, sizeof(text), tr("%s. Is this your wish? "), name);
         }
-        snprintf(text + strlen(text), sizeof(text) - strlen(text), "%s", tr(kShenCfm[gShenCfm->cursor]));
+        snprintf(text + strlen(text), sizeof(text) - strlen(text), "%s", trc("shenron", kShenCfm[gShenCfm->cursor]));
         if (gShenCfm->cursor == 0 && shen_owned(gShenCfm->kind, gShenCfm->id)) {
             snprintf(text + strlen(text), sizeof(text) - strlen(text), ". %s", tr("You already have this, you cannot wish for it"));
         } else if (gShenCfm->cursor == 2 && !gShenCfm->hasDetail) {
@@ -4988,7 +5005,7 @@ extern A11ySimDay GAME_PTR gSimDay; /* NULL outside the board */
 #define SIMDAY_LINE_TRAIN 0x54   /* + training */
 #define SIM_LEVEL_MAX 6
 #define SIM_LAST_TURN 69
-static const char *const kSimWindow[3] = {"Back to the game", "Items", "Quit"};
+static const char *const kSimWindow[3] = {"Back to the game", "Confirm Z Items", "End Sim Dragon"};
 
 /* The card game (event 28), the shell game (event 34) and the rock game (event 32): their work in the game's .bss
    (include/menu/menu_t.h, menu_u.h). */
@@ -5323,9 +5340,9 @@ static void sim_day(void) {
         if ((entered || now != cur) && now >= 0 && now < 3) {
             cur = now;
             if (sim_has_items()) {
-                say_item(tr(kSimWindow[now]), now, 3, follow());
+                say_item(trc("sim", kSimWindow[now]), now, 3, follow());
             } else {
-                say_item(tr(kSimWindow[now]), now == 2 ? 1 : 0, 2, follow());
+                say_item(trc("sim", kSimWindow[now]), now == 2 ? 1 : 0, 2, follow());
             }
         }
         break;
